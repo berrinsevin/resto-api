@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+.env
+*.log
+.DS_Store
+
+# Private — list of planted bugs, keep out of any published repo.
+TASKS_FOR_TRAINING.md

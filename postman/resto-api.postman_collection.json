@@ -1,0 +1,259 @@
+{
+  "info": {
+    "name": "resto-api",
+    "description": "Restaurant order management API — local development.\n\nBaseline flow:\n1. Run `POST Auth / Login as X` for whichever role you need; the response token is auto-stored.\n2. Run any endpoint in that role's folder — the Bearer token is injected via collection auth.\n\nAll requests go to http://127.0.0.1:3002.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl",         "value": "http://127.0.0.1:3002" },
+    { "key": "token",           "value": "" },
+    { "key": "waiterId_alice",  "value": "66aaaaaaaaaaaaaaaaaaaaa3" },
+    { "key": "waiterId_bob",    "value": "66aaaaaaaaaaaaaaaaaaaaa4" },
+    { "key": "tableId_t2",      "value": "66dddddddddddddddddddddd2" },
+    { "key": "tableId_t4",      "value": "66dddddddddddddddddddddd4" },
+    { "key": "menuId_spaghetti","value": "66ccccccccccccccccccccc3" },
+    { "key": "menuId_cola",     "value": "66ccccccccccccccccccccc7" },
+    { "key": "orderId_o2",      "value": "66ffffffffffffffffffffff2" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login as admin",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set('token', body.token);",
+              "pm.test('Has token', () => pm.expect(body.token).to.be.a('string'));"
+            ]}}
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@resto.local\",\n  \"password\": \"admin-pass\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Login as manager",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.collectionVariables.set('token', pm.response.json().token);"
+            ]}}
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"manager@resto.local\",\n  \"password\": \"manager-pass\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Login as waiter (alice)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.collectionVariables.set('token', pm.response.json().token);"
+            ]}}
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"alice@resto.local\",\n  \"password\": \"waiter-pass\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Login as waiter (bob)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.collectionVariables.set('token', pm.response.json().token);"
+            ]}}
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"bob@resto.local\",\n  \"password\": \"waiter-pass\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Menu items",
+      "item": [
+        {
+          "name": "List (default)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/menu-items?start=0&length=25",
+              "host": ["{{baseUrl}}"], "path": ["menu-items"],
+              "query": [{ "key": "start", "value": "0" }, { "key": "length", "value": "25" }]
+            }
+          }
+        },
+        {
+          "name": "List paginated (page of 2)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/menu-items?start=0&length=2",
+              "host": ["{{baseUrl}}"], "path": ["menu-items"],
+              "query": [{ "key": "start", "value": "0" }, { "key": "length", "value": "2" }]
+            }
+          }
+        },
+        {
+          "name": "Search by name (regex-safe)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/menu-items?q=S.p.e.c.i.a.l.",
+              "host": ["{{baseUrl}}"], "path": ["menu-items"],
+              "query": [{ "key": "q", "value": "S.p.e.c.i.a.l." }]
+            }
+          }
+        },
+        {
+          "name": "Filter available=true",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/menu-items?available=true",
+              "host": ["{{baseUrl}}"], "path": ["menu-items"],
+              "query": [{ "key": "available", "value": "true" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "List users (admin)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/users", "host": ["{{baseUrl}}"], "path": ["users"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tables",
+      "item": [
+        {
+          "name": "List all",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/tables", "host": ["{{baseUrl}}"], "path": ["tables"] }
+          }
+        },
+        {
+          "name": "List available=true",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/tables?available=true",
+              "host": ["{{baseUrl}}"], "path": ["tables"],
+              "query": [{ "key": "available", "value": "true" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reservations",
+      "item": [
+        {
+          "name": "List",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/reservations", "host": ["{{baseUrl}}"], "path": ["reservations"] }
+          }
+        },
+        {
+          "name": "Create back-to-back (should succeed)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"customerId\": \"66aaaaaaaaaaaaaaaaaaaaa6\",\n  \"tableId\": \"{{tableId_t4}}\",\n  \"partySize\": 2,\n  \"startAt\": \"2030-01-01T21:00:00.000Z\",\n  \"endAt\":   \"2030-01-01T22:00:00.000Z\"\n}" },
+            "url": { "raw": "{{baseUrl}}/reservations", "host": ["{{baseUrl}}"], "path": ["reservations"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "List (all, scoped by role)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] }
+          }
+        },
+        {
+          "name": "Create (waiter)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"tableId\": \"{{tableId_t2}}\",\n  \"items\": [\n    { \"menuItemId\": \"{{menuId_spaghetti}}\", \"quantity\": 2 },\n    { \"menuItemId\": \"{{menuId_cola}}\",      \"quantity\": 2 }\n  ],\n  \"discountPercent\": 10,\n  \"tip\": 3\n}" },
+            "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] }
+          }
+        },
+        {
+          "name": "Transition status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"served\"\n}" },
+            "url": { "raw": "{{baseUrl}}/orders/{{orderId_o2}}/status", "host": ["{{baseUrl}}"], "path": ["orders", "{{orderId_o2}}", "status"] }
+          }
+        },
+        {
+          "name": "Close order",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/orders/{{orderId_o2}}/close", "host": ["{{baseUrl}}"], "path": ["orders", "{{orderId_o2}}", "close"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Daily sales",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/reports/daily-sales", "host": ["{{baseUrl}}"], "path": ["reports", "daily-sales"] }
+          }
+        },
+        {
+          "name": "Top items",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports/top-items?limit=10",
+              "host": ["{{baseUrl}}"], "path": ["reports", "top-items"],
+              "query": [{ "key": "limit", "value": "10" }]
+            }
+          }
+        },
+        {
+          "name": "Revenue by waiter",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/reports/revenue-by-waiter", "host": ["{{baseUrl}}"], "path": ["reports", "revenue-by-waiter"] }
+          }
+        }
+      ]
+    }
+  ]
+}
